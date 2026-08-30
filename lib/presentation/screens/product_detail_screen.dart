@@ -6,15 +6,49 @@ import '../../domain/entities/product.dart';
 import '../providers/cart_providers.dart';
 import '../providers/favorites_providers.dart';
 import '../providers/product_providers.dart';
+import '../providers/ui_providers.dart';
 import '../widgets/async_value_view.dart';
+import '../widgets/add_to_cart_flight.dart';
 
-class ProductDetailScreen extends ConsumerWidget {
+class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
 
   const ProductDetailScreen({super.key, required this.productId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
+  // Clé stable (créée une seule fois pour la durée de vie de l'écran) qui
+  // sert de point de départ géométrique à l'animation "vol vers le panier".
+  final GlobalKey _imageKey = GlobalKey();
+  bool _isAnimating = false;
+
+  Future<void> _handleAddToCart(Product product) async {
+    if (_isAnimating) return; // évite les doubles-tap pendant l'animation
+
+    // L'ajout métier est immédiat : le panier est à jour dès le tap, quel
+    // que soit le sort de l'animation (bonus purement visuel).
+    ref.read(cartProvider.notifier).addProduct(product);
+
+    setState(() => _isAnimating = true);
+    await flyToCart(
+      context: context,
+      sourceKey: _imageKey,
+      cartIconKey: ref.read(cartIconKeyProvider),
+      imageUrl: product.imageUrl,
+    );
+    if (!mounted) return;
+    setState(() => _isAnimating = false);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('${product.name} ajouté au panier')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final asyncProducts = ref.watch(productsProvider);
 
     return Scaffold(
@@ -23,7 +57,7 @@ class ProductDetailScreen extends ConsumerWidget {
         value: asyncProducts,
         onRetry: () => ref.invalidate(productsProvider),
         data: (products) {
-          final product = _findById(products, productId);
+          final product = _findById(products, widget.productId);
           if (product == null) {
             return const Center(child: Text('Produit introuvable.'));
           }
@@ -35,6 +69,7 @@ class ProductDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               ClipRRect(
+                key: _imageKey,
                 borderRadius: BorderRadius.circular(16),
                 child: AspectRatio(
                   aspectRatio: 1,
@@ -99,14 +134,7 @@ class ProductDetailScreen extends ConsumerWidget {
                     product.inStock ? 'Ajouter au panier' : 'Indisponible',
                     style: const TextStyle(color: Colors.white),
                   ),
-                  onPressed: product.inStock
-                      ? () {
-                          ref.read(cartProvider.notifier).addProduct(product);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('${product.name} ajouté au panier')),
-                          );
-                        }
-                      : null,
+                  onPressed: product.inStock ? () => _handleAddToCart(product) : null,
                 ),
               ),
             ],

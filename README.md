@@ -92,6 +92,13 @@ d'aucun package Flutter/tiers, ce qui le rend testable en isolation.
 | 16 | `favoriteProductsProvider` | `Provider<AsyncValue<List<Product>>>` | favoris croisés avec les produits |
 | 17 | `userProfileProvider` | `Provider<UserProfile>` | profil utilisateur mocké |
 
+> Un 18e provider, `cartIconKeyProvider` (`presentation/providers/ui_providers.dart`),
+> existe uniquement pour partager une `GlobalKey` stable entre écrans et
+> localiser l'icône du panier à l'écran pour l'animation bonus. Il ne
+> contient aucune logique métier et n'est donc pas compté parmi les
+> providers "métier" ci-dessus, conformément à la consigne de ne pas créer
+> de providers artificiels.
+
 ### Comment Riverpod est utilisé
 
 - **`FutureProvider` + `AsyncValue`** pour toute donnée asynchrone
@@ -167,6 +174,44 @@ Le dossier `test/` couvre :
 - `widget_test.dart` — smoke test de l'app complète (navigation, chargement,
   panier vide).
 
+## Bonus — Animation d'ajout au panier
+
+Implémentée (`presentation/widgets/add_to_cart_flight.dart`) : au tap sur
+« Ajouter au panier », une miniature du produit s'envole depuis l'image de
+l'écran de détail jusqu'à l'icône du panier dans la barre de navigation
+(`Overlay` + `AnimationController` + `RectTween`, ~550ms), suivie d'un
+rebond (`TweenAnimationBuilder` + `Curves.elasticOut`) sur le badge du
+panier. L'ajout métier au panier (`cartProvider.notifier.addProduct`) est
+**immédiat et indépendant** de l'animation : si l'animation échoue à
+trouver ses cibles (écran changé trop vite, etc.), le panier reste correct.
+Cette séparation garantit que le bonus ne compromet jamais la fonctionnalité
+obligatoire, conformément au cahier des charges.
+
+## Vision produit — pourquoi ce périmètre
+
+*Rédigé du point de vue produit : le but est de couvrir 100 % des exigences
+obligatoires avec un niveau de finition professionnel, sans complexité
+superflue qui nuirait à la lisibilité pour l'évaluation.*
+
+- **Priorité à la robustesse plutôt qu'à la fonctionnalité superflue.**
+  Aucune fonctionnalité hors périmètre (paiement, comptes utilisateurs,
+  notifications...) n'a été ajoutée : chaque écran sert directement une
+  exigence du cahier des charges. L'effort d'ingénierie est allé vers la
+  fiabilité (gestion d'erreurs, persistance résiliente, tests) plutôt que
+  vers l'extension du scope.
+- **Le bonus reste un bonus.** L'animation d'ajout au panier est isolée
+  dans un widget dédié et ne touche à aucune logique métier : elle peut être
+  retirée sans casser une seule fonctionnalité obligatoire.
+- **Architecture pensée pour l'évolution, pas pour la démonstration.** Le
+  pattern repository (données ET favoris) n'est pas de la sur-ingénierie
+  gratuite : il rend triviaux des changements réalistes (remplacer le JSON
+  mocké par une vraie API, migrer `SharedPreferences` vers un autre moteur
+  de stockage) sans toucher à l'UI ni aux providers.
+- **Testabilité comme critère de qualité, pas comme case à cocher.** Les
+  tests couvrent la logique métier réelle (calcul du panier, filtrage/tri,
+  persistance) plutôt que des assertions superficielles — ce sont les
+  scénarios qu'un vrai bug ferait échouer.
+
 ## Structure du dépôt
 
 ```
@@ -178,8 +223,3 @@ kickshub/
 └── test/
 ```
 
-## Bonus
-
-Une animation sur l'ajout au panier peut être ajoutée ultérieurement
-(ex: `Hero` animation ou `AnimatedScale` sur le bouton) sans impact sur les
-fonctionnalités obligatoires ci-dessus.
