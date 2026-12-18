@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -19,7 +19,8 @@ class ProductCard extends ConsumerWidget {
     // `select` limite le rebuild de cette carte au seul changement du
     // statut favori de CE produit, plutôt qu'à chaque modification de
     // l'ensemble des favoris (meilleure performance sur une grande grille).
-    final isFavorite = ref.watch(favoritesProvider.select((ids) => ids.contains(product.id)));
+    final isFavorite =
+        ref.watch(favoritesProvider.select((ids) => ids.contains(product.id)));
 
     return GestureDetector(
       onTap: onTap,
@@ -41,7 +42,8 @@ class ProductCard extends ConsumerWidget {
             Stack(
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(16)),
                   child: AspectRatio(
                     aspectRatio: 1,
                     child: Image.network(
@@ -58,7 +60,8 @@ class ProductCard extends ConsumerWidget {
                   top: 8,
                   right: 8,
                   child: GestureDetector(
-                    onTap: () => ref.read(favoritesProvider.notifier).toggle(product.id),
+                    onTap: () =>
+                        ref.read(favoritesProvider.notifier).toggle(product.id),
                     child: CircleAvatar(
                       radius: 16,
                       backgroundColor: Colors.white,
@@ -75,14 +78,18 @@ class ProductCard extends ConsumerWidget {
                     left: 8,
                     top: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: AppColors.error,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
                         'Rupture',
-                        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -93,13 +100,16 @@ class ProductCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(product.brand, style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(product.brand,
+                      style: const TextStyle(
+                          color: AppColors.muted, fontSize: 11)),
                   const SizedBox(height: 2),
                   Text(
                     product.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 14),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -107,13 +117,16 @@ class ProductCard extends ConsumerWidget {
                     children: [
                       Text(
                         '${product.price.toStringAsFixed(2)} €',
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary),
                       ),
                       Row(
                         children: [
                           const Icon(Icons.star, size: 14, color: Colors.amber),
                           const SizedBox(width: 2),
-                          Text(product.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12)),
+                          Text(product.rating.toStringAsFixed(1),
+                              style: const TextStyle(fontSize: 12)),
                         ],
                       ),
                     ],

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Animation "vol vers le panier" (bonus du cahier des charges).
 /// Anime une miniature du produit depuis sa position d'origine jusqu'à
@@ -20,20 +20,27 @@ Future<void> flyToCart({
   // Si l'une des cibles n'est pas montée (ex: navigation trop rapide),
   // on abandonne silencieusement l'animation : l'ajout au panier reste
   // fonctionnel indépendamment de ce bonus visuel.
-  if (sourceBox == null || cartBox == null || !sourceBox.attached || !cartBox.attached) {
+  if (sourceBox == null ||
+      cartBox == null ||
+      !sourceBox.attached ||
+      !cartBox.attached) {
     return;
   }
 
   final sourceOffset = sourceBox.localToGlobal(Offset.zero);
-  final sourceCenter = sourceOffset + Offset(sourceBox.size.width / 2, sourceBox.size.height / 2);
+  final sourceCenter = sourceOffset +
+      Offset(sourceBox.size.width / 2, sourceBox.size.height / 2);
   final cartOffset = cartBox.localToGlobal(Offset.zero);
-  final cartCenter = cartOffset + Offset(cartBox.size.width / 2, cartBox.size.height / 2);
+  final cartCenter =
+      cartOffset + Offset(cartBox.size.width / 2, cartBox.size.height / 2);
 
   const startSize = 64.0;
   const endSize = 18.0;
 
-  final startRect = Rect.fromCenter(center: sourceCenter, width: startSize, height: startSize);
-  final endRect = Rect.fromCenter(center: cartCenter, width: endSize, height: endSize);
+  final startRect = Rect.fromCenter(
+      center: sourceCenter, width: startSize, height: startSize);
+  final endRect =
+      Rect.fromCenter(center: cartCenter, width: endSize, height: endSize);
 
   final completer = Completer<void>();
   late OverlayEntry entry;
@@ -71,7 +78,8 @@ class _FlightWidget extends StatefulWidget {
   State<_FlightWidget> createState() => _FlightWidgetState();
 }
 
-class _FlightWidgetState extends State<_FlightWidget> with SingleTickerProviderStateMixin {
+class _FlightWidgetState extends State<_FlightWidget>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<Rect?> _rect;
   late final Animation<double> _opacity;
@@ -79,7 +87,8 @@ class _FlightWidgetState extends State<_FlightWidget> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 550));
+    _controller = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 550));
 
     // Trajectoire courbée (arc) plutôt qu'une ligne droite : on anime
     // séparément x et y avec des courbes différentes pour un effet "jeté".
@@ -87,7 +96,9 @@ class _FlightWidgetState extends State<_FlightWidget> with SingleTickerProviderS
       CurvedAnimation(parent: _controller, curve: Curves.easeInCubic),
     );
     _opacity = Tween<double>(begin: 1, end: 0.15).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.55, 1.0, curve: Curves.easeOut)),
+      CurvedAnimation(
+          parent: _controller,
+          curve: const Interval(0.55, 1.0, curve: Curves.easeOut)),
     );
 
     _controller.forward().whenComplete(widget.onCompleted);
