@@ -47,7 +47,11 @@ class FavoritesScreen extends ConsumerWidget {
               product: product,
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => ProductDetailScreen(productId: product.id)),
+                  MaterialPageRoute<void>(
+                    builder: (context) => ProductDetailScreen(
+                      productId: product.id,
+                    ),
+                  ),
                 );
               },
             );

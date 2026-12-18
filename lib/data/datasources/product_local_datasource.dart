@@ -30,7 +30,7 @@ class ProductLocalDataSource {
   /// exception applicative "safe" (voir core/errors).
   Future<List<ProductModel>> getProducts() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 900));
+      await Future<dynamic>.delayed(const Duration(milliseconds: 900));
 
       final decoded = jsonDecode(_rawJson);
       if (decoded is! List) {

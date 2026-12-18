@@ -27,7 +27,9 @@ class CatalogScreen extends ConsumerWidget {
               counterText: '',
               filled: true,
               fillColor: AppColors.surface,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
             ),
             onChanged: (value) => setSearchQuery(ref, value),
           ),
@@ -40,7 +42,9 @@ class CatalogScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(productsProvider),
             data: (products) {
               if (products.isEmpty) {
-                return const Center(child: Text('Aucun produit ne correspond à votre recherche.'));
+                return const Center(
+                    child:
+                        Text('Aucun produit ne correspond à votre recherche.'));
               }
               return GridView.builder(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
@@ -57,7 +61,9 @@ class CatalogScreen extends ConsumerWidget {
                     product: product,
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => ProductDetailScreen(productId: product.id)),
+                        MaterialPageRoute<void>(
+                            builder: (_) =>
+                                ProductDetailScreen(productId: product.id)),
                       );
                     },
                   );
